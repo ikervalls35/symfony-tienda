@@ -1,20 +1,23 @@
 <?php
-
 namespace App\Controller;
-
-use App\Repository\ProductRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Template;
+use App\Service\ProductService;
 
 class ProductController extends AbstractController
 {
+    private $productService;
+    
+    public function __construct(ProductService $productService)
+    {
+        $this->productService = $productService;
+    }
+
     #[Route('/product', name: 'product')]
-    public function product(ProductRepository $productRepository): Response
-{
-    return $this->render('product/product.html.twig', [
-        'products' => $productRepository->findAll(),
-    ]);
-}
+    public function product(): Response
+    {
+        $products = $this->productService->getProducts();
+        return $this->render('product/product.html.twig', compact('products'));
+    }
 }

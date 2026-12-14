@@ -6,13 +6,20 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Response;
+use App\Service\ProductService;
 
 final class PageController extends AbstractController
 {
+    private $productService;
+    public function __construct(ProductService $productService)
+    {
+        $this->productService = $productService;
+    }
     #[Route('/', name: 'index')]
     public function index(): Response
     {
-        return $this->render('page/index.html.twig', []);
+        $products = $this->productService->getProducts();
+        return $this->render('page/index.html.twig', compact('products'));
     }
     #[Route('/about', name: 'about')]
     public function about(): Response
@@ -43,5 +50,10 @@ final class PageController extends AbstractController
     public function contact(): Response
     {
         return $this->render('page/contact.html.twig', []);
+    }
+    #[Route('/product', name: 'product')]
+    public function product(): Response
+    {
+        return $this->render('page/product.html.twig', []);
     }
 }
